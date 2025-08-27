@@ -1,21 +1,33 @@
-# Use the official 0x API image
-FROM 0xorg/0x-api:latest
+# Use Node.js 16 as base image
+FROM node:16-alpine
 
-# Expose the port
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install all dependencies (including dev dependencies for build)
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Build the TypeScript code
+RUN npm run build
+
+# Remove dev dependencies to reduce image size
+RUN npm prune --production
+
+# Create a simple web server to serve the CLI tool
+RUN npm install -g http-server
+
+# Expose port
 EXPOSE 3000
-
-# Set environment variables
-ENV HTTP_PORT=3000
-ENV NETWORK_ID=1
-ENV CHAIN_ID=1
-ENV WHITELIST_ALL_TOKENS=true
-ENV FEE_RECIPIENT=0x0000000000000000000000000000000000000000
-ENV MAKER_FEE_UNIT_AMOUNT=0
-ENV TAKER_FEE_UNIT_AMOUNT=0
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:3000/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1
 
-# Start the API
-CMD ["node", "dist/src/index.js"]
+# Start the web server
+CMD ["http-server", "-p", "3000", "-a", "0.0.0.0"]

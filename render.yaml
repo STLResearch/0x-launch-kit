@@ -1,33 +1,13 @@
 services:
   - type: web
-    name: 0x-launch-kit-backend
+    name: 0x-launch-kit
     runtime: docker
     plan: starter
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /health
+    healthCheckPath: /
     envVars:
-      - key: HTTP_PORT
+      - key: NODE_ENV
+        value: "production"
+      - key: PORT
         value: "3000"
-      - key: ETHEREUM_RPC_URL
-        value: https://mainnet.infura.io/
-      - key: NETWORK_ID
-        value: "1"
-      - key: CHAIN_ID
-        value: "1"
-      - key: WHITELIST_ALL_TOKENS
-        value: "true"
-      - key: FEE_RECIPIENT
-        value: 0x0000000000000000000000000000000000000000
-      - key: MAKER_FEE_UNIT_AMOUNT
-        value: "0"
-      - key: TAKER_FEE_UNIT_AMOUNT
-        value: "0"
-      - key: POSTGRES_URI
-        value: postgresql://api:api@postgres/api
-
-databases:
-  - name: postgres
-    databaseName: api
-    user: api
-    plan: starter
